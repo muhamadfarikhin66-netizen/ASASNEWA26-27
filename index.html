@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASAS - SMP Negeri 2 Plumbon</title>
+<style>
+  :root{
+    --navy:#0b1d3a; --navy2:#16386e; --gold:#d6ad52; --gold-soft:#f0dca3;
+    --paper:#e8edf4; --ink:#0f2a43; --muted:#566678; --line:#cfd8e3; --white:#fff;
+    --open:#1b7f55; --soon:#b7791f; --off:#8793a0;
+  }
+  *{box-sizing:border-box}
+  html{scroll-padding-top:10px}
+  body{margin:0;color:var(--ink);background:var(--paper);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  .serif{font-family:Georgia,"Times New Roman",Times,serif}
+
+  header{position:relative;overflow:hidden;color:#f8f2e0;
+         background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);
+         border-bottom:3px solid var(--gold)}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:var(--gold);opacity:.7}
+  .head-in{position:relative;max-width:780px;margin:0 auto;padding:22px 16px 26px}
+  .kop{display:flex;align-items:center;gap:14px;justify-content:center}
+  .kop-teks{flex:1;text-align:center}
+  .kop-teks .pem{margin:0;font-size:clamp(.72rem,2.6vw,.95rem);letter-spacing:.18em;color:var(--gold-soft)}
+  .kop-teks h1{margin:2px 0 4px;font-size:clamp(1.35rem,6vw,2.3rem);line-height:1.08;letter-spacing:.04em}
+  .kop-teks .alamat{margin:0;font-size:clamp(.68rem,2.4vw,.85rem);color:#dfe6f1}
+
+  .garis{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:var(--gold)}
+  .garis::before,.garis::after{content:"";flex:1;height:1px;background:var(--gold);opacity:.8}
+  .garis i{width:9px;height:9px;transform:rotate(45deg);background:var(--gold);display:block}
+
+  .judul{text-align:center}
+  .judul h2{margin:0;font-size:clamp(1.05rem,4.4vw,1.6rem);line-height:1.25;letter-spacing:.06em}
+  .judul p{margin:6px 0 0;font-size:clamp(.9rem,3.4vw,1.1rem);letter-spacing:.14em;color:var(--gold)}
+
+  .wrap{max-width:780px;margin:0 auto;padding:22px 14px 48px}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .bar h3{margin:0;font-size:1.15rem}
+  .clock{background:var(--navy);color:var(--gold-soft);border-radius:8px;padding:6px 12px;text-align:right}
+  .clock b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;letter-spacing:.04em;line-height:1.1}
+  .clock span{font-size:.7rem;color:#b9c6d9}
+
+  #chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  #chips button{border:1px solid var(--navy);background:var(--white);color:var(--navy);
+    padding:7px 15px;border-radius:99px;font:inherit;font-size:.9rem;cursor:pointer}
+  #chips button[aria-pressed="true"]{background:var(--navy);color:var(--gold-soft)}
+  #chips button:focus-visible,.btn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;
+       background:var(--white);border:1px solid var(--line);border-left:7px solid var(--off);
+       border-radius:6px;padding:15px 14px;margin-bottom:10px;box-shadow:0 1px 0 rgba(11,29,58,.06)}
+  .row.open{border-left-color:var(--open)}
+  .row.soon,.row.queue{border-left-color:var(--gold)}
+  .row h2{margin:0;font-size:1.1rem}
+  .meta{margin:3px 0 0;font-size:.85rem;color:var(--muted)}
+  .row.open .meta{color:var(--open);font-weight:600}
+  .row.soon .meta,.row.queue .meta{color:var(--soon);font-weight:600}
+  .btn{flex:none;min-width:118px;text-align:center;padding:11px 14px;border-radius:6px;
+       font-weight:700;font-size:.92rem;text-decoration:none;color:#fff;background:var(--open)}
+  .btn.off{background:#e3e8ee;color:var(--muted);cursor:not-allowed}
+  #info{font-size:.85rem;color:var(--muted);margin:14px 2px}
+  #catatan{font-size:.85rem;color:var(--ink);margin:14px 2px;padding:10px 12px;background:#fff8e1;border-left:4px solid var(--gold);border-radius:4px}
+  #empty{padding:28px 14px;text-align:center;color:var(--muted);background:var(--white);border-radius:6px}
+  footer{margin-top:22px;font-size:.8rem;color:var(--muted);text-align:center}
+
+  button.btn{border:0;font-family:inherit;cursor:pointer}
+  .ujian{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;height:100vh;height:100dvh}
+  .ujian[hidden],.u-warn[hidden],.u-banner[hidden]{display:none}
+  .u-bar{display:flex;align-items:center;gap:10px;background:var(--navy);color:var(--gold-soft);padding:8px 12px;border-bottom:2px solid var(--gold)}
+  .u-bar b{flex:1;font-size:1rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .u-pel{font-size:.8rem;background:rgba(255,255,255,.12);padding:4px 9px;border-radius:99px;white-space:nowrap}
+  .u-bar button{border:1px solid var(--gold);background:transparent;color:var(--gold-soft);padding:6px 12px;border-radius:6px;font:inherit;font-size:.85rem;cursor:pointer}
+  .u-banner{background:#b42318;color:#fff;padding:6px 10px;font-size:.82rem;text-align:center}
+  .u-sub{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;background:#102a52;color:#dfe6f1;padding:5px 12px;font-size:.8rem}
+  .u-sub button{border:1px solid var(--gold);background:transparent;color:var(--gold-soft);padding:4px 10px;border-radius:6px;font:inherit;font-size:.8rem;cursor:pointer}
+  #u-net{font-weight:600}
+  .net-on{color:#7be0a6}.net-slow{color:#f5c26b}.net-off{color:#ff8a80}
+  #u-frame{flex:1;width:100%;border:0;background:#fff}
+  #u-frame.sembunyi{visibility:hidden}
+  .u-warn{position:fixed;inset:0;z-index:60;background:#0b1d3a;display:flex;align-items:center;justify-content:center;padding:16px}
+  #u-ukuran{z-index:55}
+  .u-kartu{background:#fff;border-radius:10px;padding:22px;max-width:420px;width:100%;text-align:center;border-top:6px solid #b42318}
+  .u-kartu h3{margin:0 0 8px;font-size:1.25rem;color:#b42318}
+  .u-kartu p{margin:0 0 14px;color:var(--ink)}
+  .u-kartu input{width:100%;padding:10px;font:inherit;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;text-align:center}
+  .u-kartu button{width:100%;padding:11px;border:0;border-radius:6px;background:var(--navy);color:var(--gold-soft);font:inherit;font-weight:700;cursor:pointer}
+  .u-kartu button:disabled{opacity:.5;cursor:not-allowed}
+  #u-err{color:#b42318;font-size:.85rem;margin:8px 0 0}
+  #u-dbg{position:fixed;left:4px;bottom:4px;z-index:99;background:rgba(0,0,0,.75);color:#9f9;font:11px/1.3 monospace;padding:4px 6px;border-radius:4px;white-space:pre;pointer-events:none}
+
+  @media (max-width:520px){
+    .kop{gap:10px}
+    .bar{align-items:flex-start}
+    .btn{min-width:100px;padding:10px 10px}
+  }
+  @media (prefers-reduced-motion:no-preference){.row{transition:border-color .3s}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="kop">
+      <div class="kop-teks serif">
+        <p class="pem" id="h-pem">PEMERINTAH KABUPATEN CIREBON</p>
+        <h1 id="h-sekolah">SMP NEGERI 2 PLUMBON</h1>
+        <p class="alamat" id="h-alamat">Jl. Desa Gombang No. 35 Telp. (0231) 320606 Plumbon Cirebon 45155</p>
+      </div>
+    </div>
+    <div class="garis" aria-hidden="true"><i></i></div>
+    <div class="judul serif">
+      <h2 id="h-judul">ASESMEN SUMATIF AKHIR SEMESTER ( ASAS )</h2>
+      <p id="h-tahun">TAHUN PELAJARAN 2026/2027</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <h3 class="serif">Daftar Ujian</h3>
+    <div class="clock"><b id="clock">--:--:--</b><span>WIB, waktu server</span></div>
+  </div>
+
+  <div id="catatan" hidden></div>
+  <div id="chips" hidden></div>
+  <main id="list" aria-live="polite"><div id="empty">Memuat daftar ujian...</div></main>
+  <p id="info"></p>
+  <footer>Tombol ujian terbuka otomatis sesuai jadwal. Agar server tidak penuh, tombol dibuka bergantian: jika muncul antrian, cukup tunggu dan jangan menyegarkan halaman berulang-ulang.</footer>
+</div>
+
+<div id="ujian" class="ujian" hidden>
+  <div class="u-bar">
+    <b id="u-judul" class="serif"></b>
+    <span id="u-pel" class="u-pel"></span>
+    <button id="u-selesai" type="button">Selesai</button>
+  </div>
+  <div class="u-sub">
+    <span id="u-net" class="net-on" aria-live="polite">● Online</span>
+    <button id="u-muat" type="button">Muat ulang form</button>
+  </div>
+  <div id="u-banner" class="u-banner" hidden></div>
+  <iframe id="u-frame" title="Form ujian" allow="fullscreen"></iframe>
+
+  <!-- layar ukuran tidak normal (split screen / jendela mengambang) -->
+  <div id="u-ukuran" class="u-warn" hidden>
+    <div class="u-kartu">
+      <h3>Ukuran layar tidak normal</h3>
+      <p>Tutup jendela lain / layar terbagi / jendela mengambang, lalu kembalikan ke layar penuh. Jika dibiarkan lebih dari <span id="u-ukm"></span> menit, dihitung sebagai pelanggaran.</p>
+    </div>
+  </div>
+
+  <!-- peringatan / kunci -->
+  <div id="u-warn" class="u-warn" hidden>
+    <div class="u-kartu">
+      <h3 id="u-wj"></h3>
+      <p id="u-wt"></p>
+      <div id="u-pinbox" hidden>
+        <input id="u-pin" type="password" placeholder="Sandi pengawas" autocomplete="off">
+        <button id="u-buka" type="button">Buka kunci</button>
+        <p id="u-err"></p>
+      </div>
+      <button id="u-lanjut" type="button">Kembali ke ujian</button>
+    </div>
+  </div>
+</div>
+
+<div id="u-dbg" hidden></div>
+
+<script>
+/* ============================================================
+   PENGATURAN TETAP (hanya ini yang perlu diisi di file ini)
+   Semua pengaturan lain ada di CSV tab "pengaturan".
+   Cara membuka per angkatan:  index.html?a=7   index.html?a=8   index.html?a=9
+   ============================================================ */
+const SUMBER = {
+  "*": {   // dipakai jika alamat tanpa ?a=
+    jadwal:     "https://docs.google.com/spreadsheets/d/e/2PACX-1vTReBeEkK1HvsYtKuo13j7jll1YSRQvgWDsUN6S7vptVeZdzalvWH7tGHeIMA7cGL672sjJmAQnsdAt/pub?gid=1398146355&single=true&output=csv",       // contoh: https://docs.google.com/spreadsheets/d/e/XXXX/pub?gid=0&single=true&output=csv
+    pengaturan: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTReBeEkK1HvsYtKuo13j7jll1YSRQvgWDsUN6S7vptVeZdzalvWH7tGHeIMA7cGL672sjJmAQnsdAt/pub?gid=2041473898&single=true&output=csv"    // boleh dikosongkan ("") -> pakai nilai bawaan
+  },
+  "7": { jadwal:"", pengaturan:"" },
+  "8": { jadwal:"", pengaturan:"" },
+  "9": { jadwal:"", pengaturan:"" }
+};
+const ZONA = "Asia/Jakarta";
+const WIB_OFFSET_JAM = 7;
+const DALAM_HALAMAN = true;   // true = form dibuka di dalam halaman ini (dengan pengawasan)
+/* ============================================================ */
+
+/* nilai bawaan; bisa ditimpa lewat CSV tab "pengaturan" (kolom: kunci,nilai) */
+const DEF = {
+  pemerintah:"PEMERINTAH KABUPATEN CIREBON",
+  sekolah:"SMP NEGERI 2 PLUMBON",
+  alamat:"Jl. Desa Gombang No. 35 Telp. (0231) 320606 Plumbon Cirebon 45155",
+  judul:"ASESMEN SUMATIF AKHIR SEMESTER ( ASAS )",
+  tahun:"TAHUN PELAJARAN 2026/2027",
+  catatan:"",
+  refresh_data_detik:"180",       // ambil ulang CSV tiap sekian detik (+ acak)
+  antrian_detik:"90",             // siswa dibuka bergantian dalam rentang ini (0 = tanpa antrian)
+  maks_pelanggaran:"1",           // 1 = langsung kunci saat terdeteksi
+  toleransi_fokus_detik:"3",      // kehilangan fokus (notifikasi/jendela lain) lebih dari ini = pelanggaran
+  ukuran_menit:"1",               // ukuran layar tidak normal selama ini = 1 pelanggaran
+  ukuran_lebar_min_persen:"92",   // lebar jendela di bawah persen ini dari lebar layar = tidak normal
+  ukuran_tinggi_min_persen:"45",  // tinggi jendela di bawah persen ini dari tinggi layar = tidak normal
+  cek_ukuran:"ya",
+  layar_penuh_wajib:"ya",         // keluar layar penuh dihitung pelanggaran (tidak berlaku di iPhone)
+  tahan_layar_menyala:"ya",       // cegah layar mati sendiri saat ujian
+  sandi_hash:""                   // sandi pengawas cadangan (hash) jika kolom sandi_hash di jadwal kosong
+};
+let S = {...DEF};
+const ya  = k => String(S[k]||"").trim().toLowerCase()==="ya";
+const num = k => { const v=parseFloat(S[k]); return isNaN(v) ? parseFloat(DEF[k]) : v; };
+
+const params = new URLSearchParams(location.search);
+const SRC = SUMBER[params.get("a")||""] && SUMBER[params.get("a")].jadwal ? SUMBER[params.get("a")] : SUMBER["*"];
+const MODE_UJI = params.get("uji")==="1";
+
+let rows = [];
+let kelasAktif = "semua";
+let offset = 0;
+
+const $ = id => document.getElementById(id);
+const nowMs = () => Date.now() + offset;
+
+/* ---- penyimpanan (localStorage, cadangan memori) ---- */
+const mem = {};
+function ambil(k){ try{ const v=localStorage.getItem(k); if(v!==null) return v; }catch(e){} return k in mem ? mem[k] : null; }
+function taruh(k,v){ mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} }
+function hapus(k){ delete mem[k]; try{ localStorage.removeItem(k); }catch(e){} }
+function simpanAngka(key, buat){
+  let v = ambil(key);
+  if(v===null){ v = String(buat()); taruh(key, v); }
+  return +v;
+}
+
+/* ---- waktu server (anti ubah jam HP) ---- */
+async function syncWaktu(){
+  try{
+    const t0 = Date.now();
+    const res = await fetch(location.href.split("#")[0], {method:"HEAD", cache:"no-store"});
+    const d = res.headers.get("Date");
+    if(d){ offset = new Date(d).getTime() - (t0 + Date.now())/2; }
+  }catch(e){}
+}
+
+/* ---- CSV ---- */
+function parseCSV(text){
+  const out=[]; let row=[], cell="", q=false;
+  text = text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c=='"' && text[i+1]=='"'){cell+='"';i++}
+      else if(c=='"') q=false;
+      else cell+=c;
+    }else{
+      if(c=='"') q=true;
+      else if(c==','){row.push(cell);cell=""}
+      else if(c=='\n'){row.push(cell);out.push(row);row=[];cell=""}
+      else if(c!='\r') cell+=c;
+    }
+  }
+  if(cell!==""||row.length){row.push(cell);out.push(row)}
+  return out;
+}
+function toObjects(text){
+  const t = parseCSV(text);
+  if(!t.length) return [];
+  const head = t.shift().map(h=>h.trim().toLowerCase());
+  return t.map(r=>{
+    const o={}; head.forEach((h,i)=>o[h]=(r[i]||"").trim()); return o;
+  }).filter(o=>o.mapel);
+}
+function toPengaturan(text){
+  const o={};
+  parseCSV(text).forEach((r,i)=>{
+    const k=(r[0]||"").trim().toLowerCase(), v=(r[1]||"").trim();
+    if(!k || (i===0 && k==="kunci")) return;
+    if(v!=="") o[k]=v;                     // sel kosong = pakai nilai bawaan
+  });
+  return o;
+}
+
+/* ---- tanggal & jam (WIB) ---- */
+function parseTanggal(s){
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  if(m) return {y:+m[1], mo:+m[2], d:+m[3]};
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if(m){ let y=+m[3]; if(y<100) y+=2000; return {y, mo:+m[2], d:+m[1]}; }
+  return null;
+}
+function parseJam(s){
+  const m = s.match(/(\d{1,2})[:.](\d{2})/);
+  return m ? {h:+m[1], mi:+m[2]} : null;
+}
+const epochWIB = (t,j) => Date.UTC(t.y, t.mo-1, t.d, j.h-WIB_OFFSET_JAM, j.mi);
+function fmtWaktu(ms){
+  return new Date(ms).toLocaleString("id-ID",{timeZone:ZONA,weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false}).replace(/\./g,":");
+}
+function fmtJam(ms){
+  return new Date(ms).toLocaleTimeString("id-ID",{timeZone:ZONA,hour:"2-digit",minute:"2-digit",hour12:false}).replace(/\./g,":");
+}
+
+/* ---- antrian ---- */
+function antri(r, st, mulai){
+  const maks = num("antrian_detik");
+  if(!maks) return st;
+  const hari = new Date(nowMs()).toLocaleDateString("sv-SE",{timeZone:ZONA});
+  const key = "ujian|"+r.mapel+"|"+(r.kelas||"")+"|"+hari;
+  const f = simpanAngka(key+"|f", ()=>Math.random());
+  const base = mulai || simpanAngka(key+"|t", ()=>nowMs());
+  const slot = base + f*maks*1000;
+  if(nowMs() < slot) return {s:"queue", teks:"", urut:0, mulai:base, slot};
+  return st;
+}
+
+/* ---- aturan aktif / nonaktif ---- */
+function hitungStatus(r){
+  const man = (r.manual||"").toLowerCase();
+  const linkOk = /^https?:\/\//i.test(r.link||"");
+  if(!linkOk) return {s:"closed", teks:"Link belum diisi", urut:5};
+  if(man==="nonaktif") return {s:"closed", teks:"Ditutup", urut:4};
+  if(man==="aktif")    return antri(r, {s:"open", teks:"Sedang dibuka", urut:0}, null);
+
+  const t=parseTanggal(r.tanggal||""), a=parseJam(r.mulai||""), b=parseJam(r.selesai||"");
+  if(!t||!a||!b) return {s:"closed", teks:"Belum dijadwalkan", urut:3};
+
+  const mulai=epochWIB(t,a), selesai=epochWIB(t,b), n=nowMs();
+  if(n<mulai)    return {s:"soon", teks:"Dibuka "+fmtWaktu(mulai)+" WIB", urut:1, mulai};
+  if(n<=selesai) return antri(r, {s:"open", teks:"Dibuka sampai "+fmtJam(selesai)+" WIB", urut:0, mulai}, mulai);
+  return {s:"closed", teks:"Waktu ujian selesai", urut:2, mulai};
+}
+
+/* ---- tampilan daftar ---- */
+function terapkanPengaturan(){
+  $("h-pem").textContent = S.pemerintah;
+  $("h-sekolah").textContent = S.sekolah;
+  $("h-alamat").textContent = S.alamat;
+  $("h-judul").textContent = S.judul;
+  $("h-tahun").textContent = S.tahun;
+  document.title = S.judul.replace(/\s+/g," ") + " - " + S.sekolah;
+  const c=$("catatan"); c.textContent = S.catatan||""; c.hidden = !S.catatan;
+}
+function renderChips(){
+  const daftar = [...new Set(rows.map(r=>r.kelas).filter(Boolean))].sort();
+  const box = $("chips");
+  if(!daftar.length){ box.hidden=true; return; }
+  box.hidden=false; box.innerHTML="";
+  ["semua",...daftar].forEach(k=>{
+    const b=document.createElement("button");
+    b.type="button"; b.textContent = k==="semua" ? "Semua kelas" : "Kelas "+k;
+    b.setAttribute("aria-pressed", String(k===kelasAktif));
+    b.onclick=()=>{kelasAktif=k; renderChips(); render();};
+    box.appendChild(b);
+  });
+}
+function getTampil(){
+  return rows
+    .filter(r=>kelasAktif==="semua" || !r.kelas || r.kelas===kelasAktif)
+    .map(r=>({r, st:hitungStatus(r)}))
+    .sort((x,y)=>x.st.urut-y.st.urut || (x.st.mulai||0)-(y.st.mulai||0));
+}
+const sigDari = t => t.map(x=>x.r.mapel+"|"+x.r.link+"|"+x.st.s).join("~");
+let sig = "";
+function teksAntri(slot){
+  const d = Math.max(0, Math.ceil((slot-nowMs())/1000));
+  const w = d>=60 ? Math.floor(d/60)+" menit "+(d%60)+" detik" : d+" detik";
+  return "Anda dalam antrian, tombol aktif dalam "+w;
+}
+function render(){
+  const list=$("list"); list.innerHTML="";
+  const tampil=getTampil(); sig=sigDari(tampil);
+  if(!tampil.length){
+    const e=document.createElement("div"); e.id="empty"; e.textContent="Belum ada ujian yang terdaftar.";
+    list.appendChild(e); return;
+  }
+  tampil.forEach(({r,st})=>{
+    const row=document.createElement("div"); row.className="row "+st.s;
+    const kiri=document.createElement("div");
+    const h=document.createElement("h2"); h.className="serif"; h.textContent=r.mapel;
+    const m=document.createElement("p"); m.className="meta";
+    const pre = r.kelas ? "Kelas "+r.kelas+" - " : "";
+    if(st.s==="queue"){
+      m.classList.add("cd"); m.dataset.slot=st.slot; m.dataset.pre=pre;
+      m.textContent = pre+teksAntri(st.slot);
+    }else{
+      m.textContent = pre+st.teks;
+    }
+    kiri.append(h,m);
+
+    let aksi;
+    if(st.s==="open"){
+      if(DALAM_HALAMAN){
+        aksi=document.createElement("button"); aksi.type="button"; aksi.className="btn"; aksi.textContent="Mulai ujian";
+        aksi.onclick=()=>bukaUjian(r);
+      }else{
+        aksi=document.createElement("a"); aksi.className="btn"; aksi.textContent="Mulai ujian";
+        aksi.href=r.link; aksi.target="_blank"; aksi.rel="noopener noreferrer";
+      }
+    }else{
+      aksi=document.createElement("span"); aksi.className="btn off"; aksi.setAttribute("aria-disabled","true");
+      aksi.textContent = st.s==="queue" ? "Menunggu..." : st.s==="soon" ? "Belum dibuka" : "Tertutup";
+    }
+    row.append(kiri,aksi); list.appendChild(row);
+  });
+}
+function update(){
+  const t=getTampil();
+  if(sigDari(t)!==sig){ render(); return; }
+  document.querySelectorAll(".cd").forEach(el=>{ el.textContent = el.dataset.pre + teksAntri(+el.dataset.slot); });
+}
+function tickJam(){
+  $("clock").textContent = new Date(nowMs()).toLocaleTimeString("id-ID",{timeZone:ZONA,hour12:false}).replace(/\./g,":");
+}
+
+/* ============================================================
+   UJIAN DI DALAM HALAMAN + PENGAWASAN
+   ============================================================ */
+let ujianAktif = null;          // {r, key, kkey}
+let terakhirCatat = 0;
+let fokusSejak = 0;             // waktu mulai kehilangan fokus
+let ukuranSejak = 0;            // waktu mulai ukuran tidak normal
+let wakeLock = null;
+let salahPin = 0;
+let statusSet = "";
+const adaFullscreen = !!document.documentElement.requestFullscreen;
+
+async function sha256(t){
+  if(!(window.crypto && crypto.subtle)) throw new Error("nocrypto");
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function embedUrl(link){
+  try{
+    const u = new URL(link);
+    if(u.hostname!=="docs.google.com" || !u.pathname.includes("/forms/") || !u.pathname.includes("/viewform")) return null;
+    u.searchParams.set("embedded","true");
+    return u.toString();
+  }catch(e){ return null; }
+}
+function kunciHari(){ return new Date(nowMs()).toLocaleDateString("sv-SE",{timeZone:ZONA}); }
+const idUjian = r => r.mapel+"|"+(r.kelas||"")+"|"+kunciHari();
+
+const getPel = () => +(ambil(ujianAktif.key)||0);
+const setPel = n => taruh(ujianAktif.key, String(n));
+const terkunci = () => ujianAktif && ambil(ujianAktif.kkey)==="1";
+function maksPel(){ return Math.max(1, Math.round(num("maks_pelanggaran"))); }
+function perbaruiPel(){ $("u-pel").textContent = "Pelanggaran: "+getPel()+"/"+maksPel(); }
+function masukLayarPenuh(){
+  if(ya("layar_penuh_wajib") && adaFullscreen && !document.fullscreenElement)
+    document.documentElement.requestFullscreen().catch(()=>{});
+}
+async function tahanLayar(){
+  if(!ya("tahan_layar_menyala") || !navigator.wakeLock || !ujianAktif || wakeLock) return;
+  try{
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", ()=>{ wakeLock=null; });
+  }catch(e){}
+}
+function lepasLayar(){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; } }
+function tutupPeringatan(){ $("u-warn").hidden = true; }
+
+function bukaUjian(r){
+  const url = embedUrl(r.link);
+  if(!url){
+    alert("Link ujian ini belum bisa dibuka di dalam halaman. Beritahu guru atau pengawas.");
+    return;
+  }
+  const id = idUjian(r);
+  ujianAktif = {r, key:"pelanggaran|"+id, kkey:"kunci|"+id, url};
+  fokusSejak = 0; ukuranSejak = 0; terakhirCatat = 0;
+  netStatus = "on"; netPulihSampai = 0; netGagal = 0; tampilNet(); cekKoneksi();
+  $("u-judul").textContent = r.mapel + (r.kelas ? " - Kelas "+r.kelas : "");
+  $("u-ukm").textContent = num("ukuran_menit");
+  $("u-frame").src = url;
+  $("ujian").hidden = false;
+  document.body.style.overflow = "hidden";
+  tutupPeringatan();
+  perbaruiPel();
+  masukLayarPenuh();
+  tahanLayar();
+  if(terkunci() || getPel() >= maksPel()) tampilKunci();
+  else $("u-frame").classList.remove("sembunyi");
+}
+
+function tampilPeringatan(alasan, n){
+  $("u-wj").textContent = "Peringatan!";
+  $("u-wt").textContent = alasan+". Pelanggaran "+n+" dari "+maksPel()+". Jika mencapai batas, ujian dikunci dan harus dibuka oleh pengawas.";
+  $("u-pinbox").hidden = true; $("u-lanjut").hidden = false;
+  $("u-warn").hidden = false;
+}
+function tampilKunci(alasan){
+  taruh(ujianAktif.kkey, "1");
+  $("u-frame").classList.add("sembunyi");        // soal disembunyikan selama terkunci
+  $("u-ukuran").hidden = true; $("u-banner").hidden = true;
+  $("u-wj").textContent = "Ujian dikunci";
+  $("u-wt").textContent = (alasan ? alasan+". " : "")+"Panggil pengawas untuk membuka kunci. Jangan menutup halaman ini.";
+  $("u-pin").value=""; $("u-err").textContent="";
+  $("u-pinbox").hidden = false; $("u-lanjut").hidden = true;
+  $("u-warn").hidden = false;
+}
+function catatPelanggaran(alasan){
+  if(!ujianAktif || terkunci()) return;
+  const t = Date.now();
+  if(t - terakhirCatat < 2000) return;           // satu kejadian jangan terhitung dua kali
+  terakhirCatat = t;
+  const n = getPel() + 1;
+  setPel(n); perbaruiPel();
+  if(n >= maksPel()) tampilKunci(alasan); else tampilPeringatan(alasan, n);
+}
+
+/* 1) pindah tab / aplikasi / layar mati: langsung */
+document.addEventListener("visibilitychange", ()=>{
+  if(!ujianAktif) return;
+  if(document.hidden){
+    catatPelanggaran("Anda meninggalkan halaman ujian (pindah tab atau aplikasi)");
+  }else{
+    tahanLayar();
+  }
+});
+/* 2) keluar layar penuh */
+document.addEventListener("fullscreenchange", ()=>{
+  if(ujianAktif && ya("layar_penuh_wajib") && adaFullscreen && !document.fullscreenElement)
+    catatPelanggaran("Anda keluar dari layar penuh");
+});
+window.addEventListener("beforeunload", e=>{
+  if(ujianAktif){ e.preventDefault(); e.returnValue=""; }
+});
+
+/* 3) pemantau tiap 0,5 detik: fokus (notifikasi / jendela lain) dan ukuran (split / mengambang) */
+function dimLayar(){
+  const a=screen.width, b=screen.height, panjang=Math.max(a,b), pendek=Math.min(a,b);
+  let land;
+  try{ land = screen.orientation && screen.orientation.type ? screen.orientation.type.indexOf("landscape")===0 : a>b; }
+  catch(e){ land = a>b; }
+  return land ? {w:panjang, h:pendek} : {w:pendek, h:panjang};
+}
+function pantau(){
+  if(!ujianAktif) return;
+  tampilNet();
+  const now = Date.now();
+  const kunci = terkunci();
+
+  /* fokus */
+  const fokus = document.hasFocus();
+  if(document.hidden || kunci || fokus){ fokusSejak = 0; }
+  else{
+    if(!fokusSejak) fokusSejak = now;
+    else if(now - fokusSejak >= num("toleransi_fokus_detik")*1000){
+      fokusSejak = 0;
+      catatPelanggaran("Halaman ujian kehilangan fokus (notifikasi atau jendela lain)");
+    }
+  }
+
+  /* ukuran */
+  let lebarBurukDipakai=false, tinggiBuruk=false, lebarBuruk=false;
+  const d = dimLayar();
+  const pw = window.innerWidth / d.w * 100, ph = window.innerHeight / d.h * 100;
+  if(ya("cek_ukuran")){
+    lebarBuruk  = pw < num("ukuran_lebar_min_persen");
+    tinggiBuruk = ph < num("ukuran_tinggi_min_persen");
+  }
+  if(document.hidden || kunci || !(lebarBuruk||tinggiBuruk)){
+    ukuranSejak = 0;
+    $("u-ukuran").hidden = true; $("u-banner").hidden = true;
+  }else{
+    if(!ukuranSejak) ukuranSejak = now;
+    const lama = now - ukuranSejak;
+    if(lebarBuruk && lama >= 2000) $("u-ukuran").hidden = false;     // tutup soal (jeda 2 detik agar rotasi layar tidak ikut terhitung)
+    else if(!lebarBuruk) $("u-ukuran").hidden = true;
+    if(tinggiBuruk && !lebarBuruk && lama >= 2000){
+      $("u-banner").textContent = "Tinggi layar terlalu kecil (layar terbagi?). Kembalikan ke layar penuh.";
+      $("u-banner").hidden = false;
+    }else $("u-banner").hidden = true;
+    if(lama >= num("ukuran_menit")*60000){
+      ukuranSejak = now;
+      catatPelanggaran("Ukuran layar tidak normal (layar terbagi atau jendela mengambang)");
+    }
+  }
+
+  if(MODE_UJI){
+    const dbg=$("u-dbg"); dbg.hidden=false;
+    dbg.textContent = "jendela "+innerWidth+"x"+innerHeight+"  layar "+d.w+"x"+d.h+"\nlebar "+pw.toFixed(0)+"%  tinggi "+ph.toFixed(0)+"%\nfokus "+fokus+"  hidden "+document.hidden+"\nukuranSejak "+(ukuranSejak?Math.round((now-ukuranSejak)/1000)+"s":"-")+"  kunci "+kunci+"\nmaks_pelanggaran "+maksPel()+"  | pengaturan: "+statusSet;
+  }
+}
+setInterval(pantau, 500);
+
+/* ---- status koneksi (online / lambat / offline) ----
+   Yang dicek adalah jangkauan ke server Google (tempat form berada), tiap 20 detik, bukan ke server Cloudflare.
+   Offline baru ditampilkan setelah 2 kali gagal berturut-turut, kecuali HP sendiri melaporkan tidak ada jaringan. */
+let netStatus = "on", netPulihSampai = 0, netGagal = 0;
+function tampilNet(){
+  const el = $("u-net"); if(!el) return;
+  let t = netStatus==="on" ? "Online" : netStatus==="slow" ? "Koneksi lambat" : "Offline - jangan tutup halaman ini";
+  if(netStatus!=="off" && Date.now() < netPulihSampai) t = "Online kembali - jika form putih, tekan Muat ulang form";
+  const teks = "● "+t, kelas = "net-"+netStatus;
+  if(el.textContent!==teks) el.textContent = teks;
+  if(el.className!==kelas) el.className = kelas;
+}
+function setNet(st){
+  if(st!==netStatus){
+    if(netStatus==="off" && st!=="off") netPulihSampai = Date.now()+8000;
+    netStatus = st;
+  }
+  tampilNet();
+}
+async function ping(url){
+  const ctl = new AbortController(), to = setTimeout(()=>ctl.abort(), 6000);
+  try{
+    await fetch(url+"?t="+Date.now(), {mode:"no-cors", cache:"no-store", signal:ctl.signal});
+    return true;
+  }catch(e){ return false; }
+  finally{ clearTimeout(to); }
+}
+async function cekKoneksi(){
+  if(!ujianAktif) return;
+  if(navigator.onLine===false){ netGagal = 2; setNet("off"); return; }
+  const t0 = Date.now();
+  const ok = await ping("https://www.gstatic.com/generate_204") || await ping("https://clients3.google.com/generate_204");
+  if(!ujianAktif) return;
+  if(ok){ netGagal = 0; setNet(Date.now()-t0 > 2500 ? "slow" : "on"); }
+  else{ netGagal++; if(netGagal>=2) setNet("off"); else setNet("slow"); }
+}
+setInterval(cekKoneksi, 20000);
+window.addEventListener("online", ()=>{ cekKoneksi(); });
+window.addEventListener("offline", ()=>{ if(ujianAktif){ netGagal = 2; setNet("off"); } });
+
+/* ---- tombol muat ulang form (tanpa meninggalkan halaman ujian); ketuk dua kali agar tidak sengaja ---- */
+let muatTimer = null;
+$("u-muat").onclick = ()=>{
+  const b = $("u-muat");
+  if(!b.dataset.yakin){
+    b.dataset.yakin = "1"; b.textContent = "Ketuk lagi (jawaban belum terkirim bisa hilang)";
+    muatTimer = setTimeout(()=>{ delete b.dataset.yakin; b.textContent = "Muat ulang form"; }, 5000);
+    return;
+  }
+  clearTimeout(muatTimer); delete b.dataset.yakin; b.textContent = "Muat ulang form";
+  if(!ujianAktif || terkunci()) return;
+  const f = $("u-frame"), url = ujianAktif.url;
+  f.src = "about:blank";
+  setTimeout(()=>{ if(ujianAktif) f.src = url; }, 100);
+};
+
+/* buka kunci oleh pengawas: sandi dibandingkan dalam bentuk hash (sandi tidak tersimpan di CSV) */
+$("u-lanjut").onclick = ()=>{ tutupPeringatan(); masukLayarPenuh(); };
+$("u-buka").onclick = async ()=>{
+  const btn=$("u-buka"), r=ujianAktif.r, err=$("u-err");
+  const hashCsv = (r.sandi_hash || S.sandi_hash || "").trim().toLowerCase();
+  if(!/^[0-9a-f]{64}$/.test(hashCsv)){ err.textContent="Sandi pengawas belum diisi di CSV."; return; }
+  const sandi = $("u-pin").value.trim();
+  if(!sandi){ err.textContent="Isi sandi pengawas."; return; }
+  let h;
+  try{ h = await sha256(sandi+"|"+r.mapel.toLowerCase()+"|"+(r.kelas||"").toLowerCase()); }
+  catch(e){ err.textContent="Halaman harus dibuka lewat alamat https."; return; }
+  if(h === hashCsv){
+    salahPin = 0;
+    hapus(ujianAktif.kkey); setPel(0); perbaruiPel();
+    fokusSejak = 0; ukuranSejak = 0;
+    $("u-frame").classList.remove("sembunyi");
+    tutupPeringatan(); masukLayarPenuh(); tahanLayar();
+  }else{
+    salahPin++;
+    err.textContent = "Sandi salah.";
+    if(salahPin>=3){
+      salahPin=0; btn.disabled=true; err.textContent="Sandi salah 3 kali. Tunggu 15 detik.";
+      setTimeout(()=>{ btn.disabled=false; err.textContent=""; }, 15000);
+    }
+  }
+};
+$("u-selesai").onclick = ()=>{
+  if(!confirm("Pastikan jawaban sudah dikirim (tombol Kirim di akhir form). Keluar dari ujian sekarang?")) return;
+  ujianAktif = null;
+  fokusSejak = 0; ukuranSejak = 0;
+  $("u-frame").src = "about:blank";
+  $("u-frame").classList.remove("sembunyi");
+  $("ujian").hidden = true;
+  $("u-ukuran").hidden = true; $("u-banner").hidden = true; $("u-dbg").hidden = true;
+  document.body.style.overflow = "";
+  lepasLayar();
+  if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+};
+
+/* ---- ambil data ---- */
+async function ambilTeks(url, cacheKey){
+  try{
+    const u = url + (url.includes("?")?"&":"?") + "t=" + Date.now();
+    const res = await fetch(u, {cache:"no-store"});
+    if(!res.ok) throw new Error(res.status);
+    const text = await res.text();
+    try{ localStorage.setItem(cacheKey, text); }catch(e){}
+    return {text, cache:false};
+  }catch(e){
+    try{ const c = localStorage.getItem(cacheKey); if(c) return {text:c, cache:true}; }catch(_){}
+    return null;
+  }
+}
+async function muatData(){
+  const info=$("info");
+  let dariCache=false, gagal=false;
+
+  statusSet = "link pengaturan kosong (pakai nilai bawaan)";
+  if(SRC.pengaturan){
+    const p = await ambilTeks(SRC.pengaturan, "ujian_set_cache|"+SRC.pengaturan);
+    if(p){
+      const o = toPengaturan(p.text);
+      const dikenal = Object.keys(o).filter(k=>k in DEF);
+      S = {...DEF, ...o};
+      statusSet = dikenal.length+" kunci terbaca"+(p.cache?" (dari simpanan)":"");
+      if(p.cache) dariCache=true;
+      if(!dikenal.length) statusSet = "0 kunci dikenal - cek link tab pengaturan";
+    }else statusSet = "gagal memuat link pengaturan";
+  }
+  terapkanPengaturan();
+
+  const j = SRC.jadwal ? await ambilTeks(SRC.jadwal, "ujian_cache|"+SRC.jadwal) : null;
+  if(j){ rows = toObjects(j.text); if(j.cache) dariCache=true; }
+  else gagal = true;
+
+  info.textContent = gagal ? "Gagal memuat daftar ujian. Periksa internet lalu muat ulang halaman."
+                   : dariCache ? "Koneksi bermasalah, menampilkan data terakhir yang tersimpan." : "";
+  if(MODE_UJI) info.textContent += " [uji] pengaturan: "+statusSet+"; maks_pelanggaran="+maksPel();
+  renderChips(); render();
+}
+
+(async function mulai(){
+  await syncWaktu();
+  tickJam(); setInterval(()=>{ tickJam(); update(); }, 1000);
+  setInterval(syncWaktu, 600000);
+  await muatData();
+  (function jadwalkan(){
+    setTimeout(async()=>{ await muatData(); jadwalkan(); }, num("refresh_data_detik")*1000 + Math.random()*30000);
+  })();
+})();
+</script>
+</body>
+</html>
